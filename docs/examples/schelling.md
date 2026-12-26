@@ -29,15 +29,17 @@ The `StateGrid.count_neighbours` takes a function argument that filters the stat
 The output is an animation as shown above. Log messages also record the timestep and the proportion of the population that remains unsatisfied:
 
 ```text
-[py 0/1(599429)] step 1 43.1493% unsatisfied
-[py 0/1(599429)] step 2 39.1400% unsatisfied
-[py 0/1(599429)] step 3 36.9196% unsatisfied
-[py 0/1(599429)] step 4 35.3113% unsatisfied
-[py 0/1(599429)] step 5 33.9259% unsatisfied
+[no 0/1(1651737)] 1.995s INFO starting Schelling model run
+[py 0/1(1651737)] 2.139s INFO step 1 43.1493% unsatisfied
+[py 0/1(1651737)] 2.264s INFO step 2 39.1400% unsatisfied
+[py 0/1(1651737)] 2.396s INFO step 3 36.9196% unsatisfied
+[py 0/1(1651737)] 2.528s INFO step 4 35.3113% unsatisfied
+[py 0/1(1651737)] 2.648s INFO step 5 33.9259% unsatisfied
 ...
-[py 0/1(599429)] step 134 0.0017% unsatisfied
-[py 0/1(599429)] step 135 0.0012% unsatisfied
-[py 0/1(599429)] step 136 0.0012% unsatisfied
-[py 0/1(599429)] step 137 0.0006% unsatisfied
-[py 0/1(599429)] step 138 0.0000% unsatisfied
+[py 0/1(1651737)] 14.978s INFO step 134 0.0017% unsatisfied
+[py 0/1(1651737)] 15.066s INFO step 135 0.0012% unsatisfied
+[py 0/1(1651737)] 15.152s INFO step 136 0.0012% unsatisfied
+[py 0/1(1651737)] 15.238s INFO step 137 0.0006% unsatisfied
+[py 0/1(1651737)] 15.325s INFO step 138 0.0000% unsatisfied
+[no 0/1(1651737)] 20.457s INFO Schelling HALTED exec time=18.462537s
 ```

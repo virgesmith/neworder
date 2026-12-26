@@ -48,14 +48,15 @@ The model displays an animated population pyramid for the entire region being mo
 
 ```text
 ...
-[py 0/1(600608)] check OK: time=2045-01-01 size=325312 mean_age=41.98, pct_female=49.38 net_migration=1259.0 (20180-18921.0)
-[py 0/1(600608)] check OK: time=2046-01-01 size=325666 mean_age=41.97, pct_female=49.36 net_migration=544.0 (19983-19439.0)
-[py 0/1(600608)] check OK: time=2047-01-01 size=325847 mean_age=41.97, pct_female=49.36 net_migration=535.0 (19856-19321.0)
-[py 0/1(600608)] check OK: time=2048-01-01 size=326556 mean_age=41.93, pct_female=49.38 net_migration=928.0 (20127-19199.0)
-[py 0/1(600608)] check OK: time=2049-01-01 size=326982 mean_age=41.85, pct_female=49.35 net_migration=739.0 (19883-19144.0)
-[py 0/1(600608)] check OK: time=2050-01-01 size=327113 mean_age=41.83, pct_female=49.31 net_migration=411.0 (19887-19476.0)
-[py 0/1(600608)] check OK: time=2051-01-01 size=327961 mean_age=41.77, pct_female=49.26 net_migration=989.0 (20128-19139.0)
-[py 0/1(600608)] run time = 8.93s
+[py 0/1(1653893)] 9.641s INFO check OK: time=2045-01-01 size=325312 mean_age=41.98, pct_female=49.38 net_migration=1259.0 (20180-18921.0)
+[py 0/1(1653893)] 9.871s INFO check OK: time=2046-01-01 size=325666 mean_age=41.97, pct_female=49.36 net_migration=544.0 (19983-19439.0)
+[py 0/1(1653893)] 10.108s INFO check OK: time=2047-01-01 size=325847 mean_age=41.97, pct_female=49.36 net_migration=535.0 (19856-19321.0)
+[py 0/1(1653893)] 10.343s INFO check OK: time=2048-01-01 size=326556 mean_age=41.93, pct_female=49.38 net_migration=928.0 (20127-19199.0)
+[py 0/1(1653893)] 10.569s INFO check OK: time=2049-01-01 size=326982 mean_age=41.85, pct_female=49.35 net_migration=739.0 (19883-19144.0)
+[py 0/1(1653893)] 10.802s INFO check OK: time=2050-01-01 size=327113 mean_age=41.83, pct_female=49.31 net_migration=411.0 (19887-19476.0)
+[py 0/1(1653893)] 11.034s INFO check OK: time=2051-01-01 size=327961 mean_age=41.77, pct_female=49.26 net_migration=989.0 (20128-19139.0)
+[no 0/1(1653893)] 11.175s INFO Population COMPLETED exec time=9.129508s
+[py 0/1(1653893)] 11.175s INFO run time = 9.13s
 ```
 
 This 40 year simulation of an initial population of about 280,000 runs in under 10s on a single core of a medium-spec machine.

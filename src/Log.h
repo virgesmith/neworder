@@ -3,6 +3,7 @@
 
 #include "NewOrder.h"
 
+#include <concepts>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -89,7 +90,22 @@ inline std::string boolean(bool x) { return x ? "true" : "false"; }
 
 namespace no {
 
-void log(const std::string& msg);
+// The framework logs to the python logger "neworder.core". neworder/logging.py configures its output
+void init_log();
+
+// values must match python's logging module
+enum class LogLevel { DEBUG = 10, INFO = 20 };
+
+bool log_enabled(LogLevel level);
+
+void log(const std::string& msg, LogLevel level = LogLevel::DEBUG);
+
+// Only constructs the (DEBUG) message if it will be logged, for messages that are costly relative to a trivial step()
+template <std::invocable F> void log(F&& make_msg) {
+  if (log_enabled(LogLevel::DEBUG))
+    log(std::string(make_msg()));
+}
+
 void warn(const std::string& msg);
 
 } // namespace no

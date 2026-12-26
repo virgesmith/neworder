@@ -63,11 +63,14 @@ python examples/hello_world/model.py
 which should result in something like
 
 ```text
-[py 0/1(599546)] Hello from 0
-[py 0/1(599546)] Hello from 1
-[py 0/1(599546)] Hello from 4
-[py 0/1(599546)] Hello from 7
-[py 0/1(599546)] Hello from 8
+[no 0/1(1651735)] 1.717s INFO starting HelloWorld model run
+[py 0/1(1651735)] 1.718s INFO Hello from 1
+[py 0/1(1651735)] 1.718s INFO Hello from 3
+[py 0/1(1651735)] 1.718s INFO Hello from 4
+[py 0/1(1651735)] 1.718s INFO Hello from 5
+[py 0/1(1651735)] 1.718s INFO Hello from 7
+[py 0/1(1651735)] 1.718s INFO Hello from 9
+[no 0/1(1651735)] 1.718s INFO HelloWorld COMPLETED exec time=0.000835s
 ```
 
 ## Understanding the workflow and the output
@@ -75,18 +78,20 @@ which should result in something like
 To get a better idea of what's going on, uncomment the line containing `neworder.verbose()` and rerun the model. The output is explained line-by-line below.
 
 !!! note "Annotated Output"
-    The `neworder.log` output is prefixed with a source identifier in square brackets, containing the following information for debugging purposes:
+    The `neworder.log` output is prefixed with the following information for debugging purposes. The first three, in square brackets, identify the source:
 
-      - Source of message: `no` if logged from the framework itself, `py` if logged from python code (via the `neworder.log()` function). The former are only displayed in verbose mode.
+      - Source of message: `no` if logged from the framework itself, `py` if logged from python code (via the `neworder.log()` function). Apart from the start and end of the run, the former are only displayed in verbose mode. The output can be redirected or reformatted, see [Logging](../tips.md#logging).
       - the process id ('rank' in MPI parlance) and the total number of processes ('size' in MPI parlance) - in serial mode these default to 0/1.
       - in brackets, the native id of the thread that logged the message (see `neworder.thread_id()`).
+      - the time elapsed since the process started, approximately.
+      - the level of the message: `INFO` for the start and end of the run, `DEBUG` for other messages from the framework, and `INFO` by default for `neworder.log()`.
 
 
 First the model's Monte-Carlo engine reports its seed, then the run starts:
 
 ```text
-[no 0/1(599546)] MonteCarlo init: seed=874991939
-[no 0/1(599546)] starting HelloWorld model run
+[no 0/1(1651734)] 1.802s DEBUG MonteCarlo init: seed=357325064
+[no 0/1(1651734)] 1.803s INFO starting HelloWorld model run
 ```
 
 The null timeline yields a single step, whose start, end and length are undefined - i.e. a single arbitrary step in which all computation is done.
@@ -94,21 +99,21 @@ The null timeline yields a single step, whose start, end and length are undefine
 The RNG seed is displayed for reproducibility, although in this configuration we explicitly requested a random seed using the `neworder.MonteCarlo.nondeterministic_stream` parameter, so each time you run the model you will get a different seed, and different results. The next output concerns the modify method which is explained in the [Option](./option.md) example.
 
 ```text
-[no 0/1(599546)] HelloWorld.modify()
-[no 0/1(599546)] defaulted to no-op Model::modify()
+[no 0/1(1651734)] 1.803s DEBUG HelloWorld.modify()
+[no 0/1(1651734)] 1.803s DEBUG defaulted to no-op Model::modify()
 ```
 
 No step has been taken yet, so the model's `timestep` is `None`. Now the model takes the timeline's single step and the `step` method is called, which applies our single random transition - making some individuals "talkative". The log shows the step: its start, end and length (`dt`) are undefined (`None` and NaN), since absolute time is not important in this implementation:
 
 ```text
-[no 0/1(599546)] Timestep(index=1, start=None, end=None, dt=nan) HelloWorld.step()
+[no 0/1(1651734)] 1.803s DEBUG Timestep(index=1, start=None, end=None, dt=nan) HelloWorld.step()
 ```
 
 and this is followed by the `check` method, which is optional and we haven't implemented:
 
 ```text
-[no 0/1(599546)] defaulted to no-op Model::check()
-[no 0/1(599546)] HelloWorld.check(): ok
+[no 0/1(1651734)] 1.804s DEBUG defaulted to no-op Model::check()
+[no 0/1(1651734)] 1.804s DEBUG HelloWorld.check(): ok
 ```
 
 !!! note "Checks"
@@ -117,23 +122,22 @@ and this is followed by the `check` method, which is optional and we haven't imp
 We've now reached the end of our single step "timeline" so the `finalise` method is called:
 
 ```text
-[no 0/1(599546)] HelloWorld.finalise()
+[no 0/1(1651734)] 1.804s DEBUG HelloWorld.finalise()
 ```
 
 which in this case just prints the results:
 
 ```text
-[py 0/1(599546)] Hello from 0
-[py 0/1(599546)] Hello from 1
-[py 0/1(599546)] Hello from 4
-[py 0/1(599546)] Hello from 7
-[py 0/1(599546)] Hello from 8
+[py 0/1(1651734)] 1.804s INFO Hello from 1
+[py 0/1(1651734)] 1.804s INFO Hello from 5
+[py 0/1(1651734)] 1.804s INFO Hello from 8
+[py 0/1(1651734)] 1.804s INFO Hello from 9
 ```
 
 and finally the model reports its status and execution time:
 
 ```text
-[no 0/1(599546)] SUCCESS exec time=0.000459s
+[no 0/1(1651734)] 1.805s INFO HelloWorld COMPLETED exec time=0.001538s
 ```
 
 ## Next steps

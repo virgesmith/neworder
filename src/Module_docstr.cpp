@@ -17,14 +17,6 @@ const char* threadid_docstr = R"""(
     order of thread initialisation cannot be guaranteed, and the python runtime may reuse completed threads.
 )""";
 
-const char* log_docstr = R"""(
-    The logging function. Prints *args to the console, annotated with process/thread information
-)""";
-
-const char* verbose_docstr = R"""(
-    Sets the verbose flag, which toggles detailed runtime logs
-)""";
-
 const char* checked_docstr = R"""(
     Sets the checked flag, which determines whether the model runs checks during execution
 )""";

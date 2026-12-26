@@ -9,16 +9,15 @@ from _neworder_core import (  # ty:ignore[import-not-found]
     checked,
     df,
     freethreaded,
-    log,
     mpi,
     run,
     thread_id,
     time,
-    verbose,
 )
 
-from . import timeline
+from . import logging, timeline
 from .domain import Domain, Edge, Space, StateGrid
+from .logging import log, verbose
 from .mc import as_np
 from .timeline import Timestep
 
@@ -36,6 +35,7 @@ __all__: list[str] = [
     "df",
     "freethreaded",
     "log",
+    "logging",
     "mpi",
     "run",
     "thread_id",

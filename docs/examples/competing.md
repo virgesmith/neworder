@@ -25,9 +25,11 @@ python examples/competing/model.py
 producing something like
 
 ```text
-[py 0/1(601077)] birth rate = 1.471500
-[py 0/1(601077)] percentage mothers = 78.042000
-[py 0/1(601077)] life expectancy = 81.829173
+[no 0/1(1651736)] 1.864s INFO starting People model run
+[py 0/1(1651736)] 1.997s INFO birth rate = 1.471500
+[py 0/1(1651736)] 1.997s INFO percentage mothers = 78.042000
+[py 0/1(1651736)] 1.997s INFO life expectancy = 81.829173
+[no 0/1(1651736)] 1.997s INFO People COMPLETED exec time=0.133397s
 ```
 
 Although we are sampling the same demographic as the [mortality](./mortality.md) example, life expectancy is over 4 years higher because in this example we are only considering females.

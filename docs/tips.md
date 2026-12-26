@@ -262,10 +262,57 @@ neworder.log(n == n)  # False!
 neworder.log(neworder.time.isnever(n))  # True
 ```
 
+## Logging
+
+neworder uses the standard library's `logging` module, with two loggers:
+
+logger | messages | level
+-------|----------|------
+`neworder.core` | from the framework | `INFO` for the start and end of each run, `DEBUG` for everything else
+`neworder.model` | from `neworder.log(...)` | `INFO`, or the `level` argument
+
+Unless you configure `logging`, messages at `INFO` level and above are printed, prefixed with their source, the process rank and size, and the thread id. `neworder.verbose()` displays the framework's `DEBUG` messages too. To hide the framework's messages, use `logging.getLogger("neworder.core").setLevel(logging.WARNING)`.
+
+If you add your own handlers, messages go to those *instead* of being printed, so that they don't appear twice. The root logger's level then applies to neworder too, and it's `WARNING` unless you set it, which hides `neworder.log` messages. For example, to log to both the console and a file per process:
+
+```python
+handlers = [logging.StreamHandler(sys.stdout), logging.FileHandler(f"model.{neworder.mpi.RANK}.log")]
+logging.basicConfig(handlers=handlers, level=logging.INFO)
+```
+
+To give neworder a different level from the root logger, use `logging.getLogger("neworder").setLevel(...)`. `neworder.verbose()` displays the framework's messages whatever the root logger's level.
+
+neworder's messages keep their format unless you choose another. To customise it, or use it for messages from other loggers, set a [`neworder.logging.Formatter`](api.md#neworder.logging.Formatter) explicitly:
+
+```python
+handler.setFormatter(neworder.logging.Formatter("{asctime} {rank}/{size} {levelname} {message}"))
+```
+
+!!! warning "`logging.config`"
+    `dictConfig` and `fileConfig` disable existing loggers, including neworder's, unless `disable_existing_loggers` is `False`.
+
+### JSON output
+
+A subclass of `Formatter` can write the same fields as JSON:
+
+```python
+class JsonFormatter(neworder.logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        super().format(record)  # sets the attributes used below
+        fields = ("elapsed", "levelname", "name", "rank", "size", "thread_id", "message", "exc_text")
+        return json.dumps({field: getattr(record, field) for field in fields})
+```
+
+which gives a line like this for each message:
+
+```json
+{"elapsed": 1.661078764, "levelname": "INFO", "name": "neworder.model", "rank": 0, "size": 1, "thread_id": 1746835, "message": "model initialised", "exc_text": null}
+```
+
 ## Data Types
 
 !!! warning "Static typing"
-    Unlike python, C++ is a *statically typed* language and so *neworder* is strict about types. We strongly encourage the use of type annotations and a type checker (e.g. mypy) in python.
+    Unlike python, C++ is a *statically typed* language and so *neworder* is strict about types. We strongly encourage the use of type annotations and a type checker (e.g. ty) in python.
 
 If an argument to a *neworder* method or function is not the correct type, it will fail immediately (as opposed to python, which will fail only if an invalid operation for the given type is attempted (a.k.a. "duck typing")). This applies to contained types (numpy's `dtype`) too. In the example below, the function is expecting an integer, and will complain if you pass it a floating-point argument:
 

@@ -22,8 +22,13 @@ def sync() -> None:
 
 def run_thread(index: int, lock: Lock, barrier: Barrier) -> None:
     indices = list(range(index * N_PEOPLE // N_THREADS, (index + 1) * N_PEOPLE // N_THREADS))
-    m = ParallelThreaded(pop, indices, lock, barrier)
-    neworder.run(m)
+    try:
+        m = ParallelThreaded(pop, indices, lock, barrier)
+        if not neworder.run(m):
+            raise RuntimeError(f"model {index} failed")
+    except Exception:
+        barrier.abort()  # otherwise the other threads would wait forever
+        raise
 
 
 N_THREADS = 8
@@ -41,7 +46,8 @@ neworder.log(
 )
 
 t = time.perf_counter()
-with ThreadPoolExecutor() as executor:
+# every thread must be running to cross the barrier, and the default pool size depends on the CPUs available
+with ThreadPoolExecutor(max_workers=N_THREADS) as executor:
     futures = [executor.submit(run_thread, i, lock, barrier) for i in range(N_THREADS)]
     results = [f.result() for f in futures]
 neworder.log(f"Execution time: {time.perf_counter() - t:.3f}s, (total CPU time ~ 10s)")

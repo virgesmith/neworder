@@ -52,16 +52,18 @@ python examples/membership/run.py
 ```
 
 ```text
-[py 0/1(2956824)] 2026: 1000 members
-[py 0/1(2956824)] 2027: 995 members
-[py 0/1(2956824)] 2028: 892 members
+[no 0/1(1651732)] 1.517s INFO starting Membership model run
+[py 0/1(1651732)] 1.521s INFO 2026: 1000 members
+[py 0/1(1651732)] 1.521s INFO 2027: 995 members
+[py 0/1(1651732)] 1.521s INFO 2028: 892 members
 ...
-[py 0/1(2956824)] 2036: 984 members
-[py 0/1(2956824)] SplitMix64: a member's draw is unchanged by sub-sampling or reordering
-[py 0/1(2956824)] MonteCarlo: reordering alone changed the draw for 984/984 members
+[py 0/1(1651732)] 1.521s INFO 2036: 984 members
+[py 0/1(1651732)] 1.522s INFO SplitMix64: a member's draw is unchanged by sub-sampling or reordering
+[py 0/1(1651732)] 1.522s INFO MonteCarlo: reordering alone changed the draw for 984/984 members
+[no 0/1(1651732)] 1.522s INFO Membership COMPLETED exec time=0.005001s
 ```
 
-The output is identical on every run: both engines are seeded deterministically (`MonteCarlo.deterministic_identical_stream` and a constant `SplitMix64` seed), and the shuffle uses a fixed numpy seed. Changing the seeds or the parameters in `run.py` will change the membership counts, but the last two lines will always read the same way: `SplitMix64` is unaffected by the shuffle, and `MonteCarlo` changes for (close to) every member - only a member the shuffle happens to leave in place keeps its draw.
+Apart from the thread id and elapsed time, the output is identical on every run: both engines are seeded deterministically (`MonteCarlo.deterministic_identical_stream` and a constant `SplitMix64` seed), and the shuffle uses a fixed numpy seed. Changing the seeds or the parameters in `run.py` will change the membership counts, but the last two lines will always read the same way: `SplitMix64` is unaffected by the shuffle, and `MonteCarlo` changes for (close to) every member - only a member the shuffle happens to leave in place keeps its draw.
 
 ## Next steps
 

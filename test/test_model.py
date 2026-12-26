@@ -87,7 +87,7 @@ def test_runstate() -> None:
     assert not m.finalised
 
 
-def test_verbose(capsys: pytest.CaptureFixture[str]) -> None:
+def test_verbose(caplog: pytest.LogCaptureFixture) -> None:
     class TestModel(no.Model):
         def __init__(self) -> None:
             super().__init__(no.timeline.linear(0, end=2))
@@ -101,10 +101,9 @@ def test_verbose(capsys: pytest.CaptureFixture[str]) -> None:
     finally:
         no.verbose(False)
 
-    out = capsys.readouterr().out
-    assert "starting TestModel model run" in out
-    assert "TestModel.step()" in out
-    assert "defaulted to no-op Model::finalise()" in out
+    assert "starting TestModel model run" in caplog.messages
+    assert any("TestModel.step()" in message for message in caplog.messages)
+    assert "defaulted to no-op Model::finalise()" in caplog.messages
 
 
 def test_check_failure_as_error() -> None:

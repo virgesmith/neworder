@@ -89,6 +89,7 @@ src/                     # C++ extension source (nanobind)
 neworder/                # Python package
   __init__.py            # public exports (re-exports _neworder_core + pure-Python)
   domain.py              # Domain, Edge, Space, StateGrid
+  logging.py             # log, verbose, Formatter: integration with the standard logging module
   mc.py                  # as_np helper
   timeline.py            # Timestep, and the timeline factories null, linear, numeric, sequence, calendar
   *.pyi                  # type stubs for C++ submodules (time, mpi, df)
@@ -100,6 +101,7 @@ test/
   test_df.py
   test_domain.py
   test_geospatial.py
+  test_logging.py
   test_mc.py
   test_model.py
   test_module.py

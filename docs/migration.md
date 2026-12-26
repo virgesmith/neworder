@@ -6,6 +6,8 @@ Models now construct their own `MonteCarlo` engine, rather than the `Model` base
 
 The `stats` module which provided logit and logistic functions has now been removed, since they duplicate functionality in `scipy`. See [statistical functions](#statistical-functions) for the replacements.
 
+Logging now uses the standard library's `logging` module, but little changes unless you add your own log handlers. See [logging](#logging).
+
 If you can't migrate yet, pin `neworder<2`.
 
 ## Constructing a timeline
@@ -97,6 +99,14 @@ These changes don't raise errors, so check for them in your model:
 - **`halt()` in `modify()` is honoured.** The run stops before taking any steps.
 - **A model halted on its final step** calls `finalise()` when it's resumed.
 - **Iterating `self.timeline` takes steps from the run.** A `for` loop, `list()` or `any()` over it in model code skips those steps (see [advancing the timeline manually](overview.md#advancing-the-timeline-manually)). Construct the model with a list if you need to inspect the timeline.
+
+## Logging
+
+Messages now go through the standard library's `logging` module, which only matters if your application, or a library it uses, adds its own log handlers. Messages then go to those handlers *instead* of being printed, and the level of the root logger applies to them. This is `WARNING` by default, so set it to `INFO` to see the output of `neworder.log`, e.g. `logging.basicConfig(level=logging.INFO)`. This includes pytest, so tests that check the output of `neworder.log` should use `caplog` rather than `capsys`, and call `caplog.set_level(logging.INFO)` first.
+
+Most models need no changes. `neworder.log` and `neworder.verbose` work as before, and messages are still printed. The only visible differences are that each line also shows the elapsed time and level, and that the start and end of each run are shown without `neworder.verbose()`.
+
+See [Logging](tips.md#logging) for how to customise or hide messages.
 
 ## Statistical functions
 
