@@ -309,6 +309,22 @@ which gives a line like this for each message:
 {"elapsed": 1.661078764, "levelname": "INFO", "name": "neworder.model", "rank": 0, "size": 1, "thread_id": 1746835, "message": "model initialised", "exc_text": null}
 ```
 
+Handlers have their own levels, so the JSON can have more detail than the console. This displays messages at `INFO` level and above on the console, and also writes the `DEBUG` messages to a JSON file per process:
+
+```python
+console = logging.StreamHandler(sys.stdout)
+console.setLevel(logging.INFO)
+
+json_file = logging.FileHandler(f"model.{neworder.mpi.RANK}.jsonl")
+json_file.setLevel(logging.DEBUG)
+json_file.setFormatter(JsonFormatter())
+
+logging.basicConfig(handlers=[console, json_file])
+logging.getLogger("neworder").setLevel(logging.DEBUG)
+```
+
+The level of the `neworder` logger must be `DEBUG` too, as it applies before the handlers' levels. Setting it there rather than on the root logger leaves out `DEBUG` messages from other libraries.
+
 ## Data Types
 
 !!! warning "Static typing"

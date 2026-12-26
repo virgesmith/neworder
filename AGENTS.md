@@ -23,7 +23,7 @@ The documentation site is at [neworder.readthedocs.io](https://neworder.readthed
 | Install with OpenMPI | `uv sync --dev --extra parallel-openmpi` |
 | Install with MPICH | `uv sync --dev --extra parallel-mpich` |
 
-Pre-commit hooks run `uv-lock`, `ruff-check --fix`, `ruff-format`, and `ty` automatically on commit.
+Pre-commit hooks run `uv-lock`, `ruff-check --fix`, `ruff-format`, and `ty` automatically on commit. They use the tools installed in `.venv`, not separately pinned versions.
 
 ## Quality Gates
 
@@ -150,7 +150,7 @@ Stub docstrings must agree with the C++ docstrings and behaviour. Fix the wordin
 ## Branch and Release Policy
 
 - **`main` is the integration branch.** All changes must go through a pull request; direct pushes are blocked for non-admins.
-- **Releases are triggered by a `v*` tag** (e.g. `v1.2.3`). Pushing such a tag to GitHub runs [pypi-release.yml](.github/workflows/pypi-release.yml), which builds a source distribution and publishes it to PyPI using trusted publishing (OIDC — no API token needed). It also packages and uploads example archives as release artifacts.
+- **Releases are triggered by a `v*` tag** (e.g. `v1.2.3`). Pushing such a tag to GitHub runs [pypi-release.yml](.github/workflows/pypi-release.yml), which builds a source distribution and publishes it to PyPI, with attestations, using trusted publishing (OIDC — no API token needed). It also packages and uploads example archives as release artifacts.
 - **Do not push a `v*` tag** unless the release is fully ready, the version in [pyproject.toml](pyproject.toml) matches the tag, and all CI checks pass.
 - Version bumps go in `pyproject.toml` (`version = "x.y.z"`).
 
