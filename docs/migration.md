@@ -98,6 +98,10 @@ These changes don't raise errors, so check for them in your model:
 - **A model halted on its final step** calls `finalise()` when it's resumed.
 - **Iterating `self.timeline` takes steps from the run.** A `for` loop, `list()` or `any()` over it in model code skips those steps (see [advancing the timeline manually](overview.md#advancing-the-timeline-manually)). Construct the model with a list if you need to inspect the timeline.
 
+## Logging
+
+`neworder.log` and `neworder.verbose` are used as before, but messages now go through the standard library's `logging` module, and the printed output also shows the elapsed time and level. The start and end of each run are now logged without `neworder.verbose()`: to hide them, use `logging.getLogger("neworder.core").setLevel(logging.WARNING)`. If your application, or a library it uses, adds a handler to the root logger, messages are sent to that handler instead of being printed to stdout. Tests that capture the output of `neworder.log` with pytest's `capsys` should use `caplog` instead. See [Logging](tips.md#logging).
+
 ## Statistical functions
 
 Replace the removed `neworder.stats` functions with their `scipy.special` equivalents (`scipy` is installed with neworder):

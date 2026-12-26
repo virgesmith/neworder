@@ -113,12 +113,20 @@ mpiexec -n 4 python examples/option/run_mpi.py
 which will produce something like
 
 ```text
-[py 2/4(150355)] mc: 6.674264 / ref: 6.665127 err=0.14%
-[py 3/4(150356)] mc: 7.245084 / ref: 7.235288 err=0.14%
-[py 0/4(150339)] mc: 7.211034 / ref: 7.201286 err=0.14%
-[py 0/4(150339)] PV=7.211
-[py 0/4(150339)] delta=0.548
-[py 0/4(150339)] gamma=0.023
-[py 0/4(150339)] vega 10bp=0.034
-[py 1/4(150338)] mc: 7.770502 / ref: 7.760108 err=0.13%
+[no 2/4(1653350)] 1.505s INFO starting BlackScholes model run
+[no 1/4(1653349)] 1.507s INFO starting BlackScholes model run
+[no 3/4(1653351)] 1.528s INFO starting BlackScholes model run
+[no 0/4(1653348)] 1.534s INFO starting BlackScholes model run
+[py 1/4(1653349)] 1.562s INFO mc: 7.770502 / ref: 7.760108 err=0.13%
+[no 1/4(1653349)] 1.562s INFO BlackScholes COMPLETED exec time=0.054979s
+[py 0/4(1653348)] 1.562s INFO mc: 7.211034 / ref: 7.201286 err=0.14%
+[py 0/4(1653348)] 1.562s INFO PV=7.211
+[py 0/4(1653348)] 1.562s INFO delta=0.548
+[py 0/4(1653348)] 1.562s INFO gamma=0.023
+[py 0/4(1653348)] 1.562s INFO vega 10bp=0.034
+[no 0/4(1653348)] 1.562s INFO BlackScholes COMPLETED exec time=0.028153s
+[py 3/4(1653351)] 1.562s INFO mc: 7.245084 / ref: 7.235288 err=0.14%
+[no 3/4(1653351)] 1.562s INFO BlackScholes COMPLETED exec time=0.034213s
+[py 2/4(1653350)] 1.562s INFO mc: 6.674264 / ref: 6.665127 err=0.14%
+[no 2/4(1653350)] 1.562s INFO BlackScholes COMPLETED exec time=0.057170s
 ```

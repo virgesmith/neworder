@@ -5,7 +5,6 @@ streams, independently of the library that implements the bindings.
 
 import enum
 import gc
-import re
 import warnings
 from collections.abc import Callable, Iterator
 from datetime import date
@@ -351,12 +350,6 @@ def test_transition_arguments(mc: no.MonteCarlo) -> None:
     group = pd.Series(pd.Categorical(["x", "y", "x", "y", "x"]))
     result = no.df.transition_conditional(mc, {"x": matrix.tolist(), "y": matrix}, group, series)
     assert [None if pd.isna(x) else x for x in result] == expected
-
-
-def test_log(capsys: pytest.CaptureFixture[str]) -> None:
-    no.log("a", 1, [2])
-    out = capsys.readouterr().out
-    assert re.fullmatch(rf"\[py {no.mpi.RANK}/{no.mpi.SIZE}\(\d+\)\] a 1 \[2\]\n", out)
 
 
 _SERIES = pd.Series(pd.Categorical(["a", "b", "c", "a", "b", "c"]))

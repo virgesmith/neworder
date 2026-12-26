@@ -13,6 +13,11 @@
 
 ::: neworder.timeline
 
+::: neworder.logging
+    options:
+      # documented with the top-level functions in neworder
+      filters: ["!^_", "!^log$", "!^verbose$"]
+
 ::: neworder.mpi
 
 ::: neworder.df

@@ -9,7 +9,6 @@ no::Model::Model(const nb::object& timeline)
     : m_runState(no::Model::NOT_STARTED), m_timeline(timeline), m_steps(nb::iter(timeline)), m_timestep(nb::none()) {}
 
 void no::Model::modify() {
-  // verbose only
   no::log("defaulted to no-op Model::modify()");
 }
 
@@ -19,13 +18,11 @@ void no::Model::halt() {
 }
 
 bool no::Model::check() {
-  // verbose only
   no::log("defaulted to no-op Model::check()");
   return true;
 }
 
 void no::Model::finalise() {
-  // verbose only
   no::log("defaulted to no-op Model::finalise()");
 }
 
@@ -59,7 +56,7 @@ bool no::Model::run(Model& model) {
 bool no::Model::run_steps(Model& model, const nb::object& pymodel, const std::string& model_name) {
   Timer timer;
   const bool resuming = model.m_runState != no::Model::NOT_STARTED;
-  no::log("%% %% model run"s % (resuming ? "resuming" : "starting") % model_name);
+  no::log("%% %% model run"s % (resuming ? "resuming" : "starting") % model_name, no::LogLevel::INFO);
   model.m_runState = no::Model::RUNNING;
 
   // modify applies to the whole run, so a resumed run mustn't apply it again
@@ -96,19 +93,16 @@ bool no::Model::run_steps(Model& model, const nb::object& pymodel, const std::st
     }
     model.m_timestep = std::move(step);
 
-    // repr is only built when it's logged, as it's costly relative to a trivial step()
-    if (no::env::verbose) {
-      no::log("%% %%.step()"s % nb::repr(model.m_timestep).c_str() % model_name);
-    }
+    no::log([&]() { return "%% %%.step()"s % nb::repr(model.m_timestep).c_str() % model_name; });
     model.step();
 
     // call the check method and stop if necessary
     if (no::env::checked) {
       // via python rather than the trampoline, which would reject a numpy.bool
       ok = no::truthy(pymodel.attr("check")());
-      no::log("%%.check(): %%"s % model_name % (ok ? "ok" : "FAILED"));
+      no::log([&]() { return "%%.check(): %%"s % model_name % (ok ? "ok" : "FAILED"); });
       if (!ok) {
-        // emit warning as well on failure (since the above message only appears when verbose mode is on)
+        // emit warning as well on failure (since the above message is only logged at debug level)
         no::warn("check() FAILED in %%, model run failed at %%"s % model_name % nb::repr(model.m_timestep).c_str());
         model.m_runState = Model::FAILED;
         break;
@@ -116,10 +110,11 @@ bool no::Model::run_steps(Model& model, const nb::object& pymodel, const std::st
     }
 
     // check python hasn't signalled early termination. A subsequent run resumes at the next step
-    if (model.m_runState == no::Model::HALTED && no::env::verbose) {
-      no::log("%% received halt signal"s % nb::repr(model.m_timestep).c_str());
+    if (model.m_runState == no::Model::HALTED) {
+      no::log([&]() { return "%% received halt signal"s % nb::repr(model.m_timestep).c_str(); });
     }
   }
-  no::log("%% exec time=%%s"s % Model::run_state_name(model.m_runState) % timer.elapsed_s());
+  no::log("%% %% exec time=%%s"s % model_name % Model::run_state_name(model.m_runState) % timer.elapsed_s(),
+          no::LogLevel::INFO);
   return ok;
 }

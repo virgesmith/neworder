@@ -13,8 +13,9 @@ import typing
 import numpy
 import numpy.typing
 
-from . import df, mpi, time, timeline
+from . import df, logging, mpi, time, timeline
 from .domain import Domain, Edge, Space, StateGrid
+from .logging import log, verbose
 from .mc import as_np
 from .timeline import Timestep
 
@@ -32,6 +33,7 @@ __all__: list[str] = [
     "df",
     "freethreaded",
     "log",
+    "logging",
     "mpi",
     "run",
     "thread_id",
@@ -388,11 +390,6 @@ def freethreaded() -> bool:
     free-threading (at your own risk), use PYTHON_GIL=0 or -Xgil=0.
     """
 
-def log(*args: typing.Any) -> None:
-    """
-    The logging function. Prints *args to the console, annotated with process/thread information
-    """
-
 def run(model: Model) -> bool:
     """
     Runs the model. If the model has previously run it will resume from the point at which it was given the "halt" instruction. This is useful
@@ -409,9 +406,4 @@ def thread_id() -> int:
     """
     Returns a unique thread id - equivalent to threading.get_native_id(). Use for control flow with extreme caution -
     order of thread initialisation cannot be guaranteed, and the python runtime may reuse completed threads.
-    """
-
-def verbose(verbose: bool = True) -> None:
-    """
-    Sets the verbose flag, which toggles detailed runtime logs
     """

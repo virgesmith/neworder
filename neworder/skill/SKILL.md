@@ -43,7 +43,9 @@ Use `/en/stable/` for the released version (what `pip install neworder` gives yo
 
 `run` returns `False` if the model failed — check it. Disable `check()` calls globally with
 `neworder.checked(False)`; turn on runtime logging with `neworder.verbose()`. Log from a model
-with `neworder.log(...)`, which prefixes process/timestep context.
+with `neworder.log(...)`, which prefixes process/thread context. Both use the standard `logging` module (loggers
+`"neworder.model"` and `"neworder.core"`): messages are printed unless the application configures a handler, which can use
+`neworder.logging.Formatter` to include the same context.
 
 ## Minimal model
 

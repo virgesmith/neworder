@@ -45,8 +45,10 @@ Once the end of the timeline has been reached, the `finalise` method:
 simply prints a couple of summary statistics:
 
 ```text
-[py 0/1(601130)] mean unions = 0.923190
-[py 0/1(601130)] pregnancy ratio = 0.467840
+[no 0/1(1651733)] 1.961s INFO starting RiskPaths model run
+[py 0/1(1651733)] 2.007s INFO mean unions = 0.923190
+[py 0/1(1651733)] 2.010s INFO pregnancy ratio = 0.467840
+[no 0/1(1651733)] 2.010s INFO RiskPaths COMPLETED exec time=0.049433s
 ```
 
 The histogram above was generated with code that can be found in the examples, see the links above.

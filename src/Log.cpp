@@ -17,9 +17,20 @@ std::string std::to_string(const nb::object& o) {
   return std::string(escaped.c_str(), escaped.size());
 }
 
-void no::log(const std::string& msg) {
-  if (no::env::verbose)
-    nb::print((no::env::logPrefix[no::env::Context::CPP] % env::thread_id() % msg).c_str());
+namespace {
+
+// Never released, as a static destructor would run after the interpreter has gone
+nb::handle logger;
+
+} // namespace
+
+void no::init_log() { logger = nb::module_::import_("logging").attr("getLogger")("neworder.core").release(); }
+
+bool no::log_enabled(LogLevel level) { return nb::cast<bool>(logger.attr("isEnabledFor")(static_cast<int>(level))); }
+
+void no::log(const std::string& msg, LogLevel level) {
+  // the message is an argument so that any % in it isn't interpreted
+  logger.attr("log")(static_cast<int>(level), "%s", nb::str(msg.c_str(), msg.size()));
 }
 
 void no::warn(const std::string& msg) {

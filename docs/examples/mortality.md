@@ -75,12 +75,16 @@ python examples/mortality/model.py
 with output like this
 
 ```text
-[py 0/1(601032)] Population = 100000
-[py 0/1(601032)] Discrete model life expectancy = 77.429394, exec time = 0.394s
-[py 0/1(601032)] Continuous model life expectancy = 77.388072, exec time = 0.049s
+[py 0/1(1653723)] 1.742s INFO Population = 100000
+[no 0/1(1653723)] 1.745s INFO starting PeopleDiscrete model run
+[no 0/1(1653723)] 2.110s INFO PeopleDiscrete COMPLETED exec time=0.364040s
+[py 0/1(1653723)] 2.110s INFO Discrete model life expectancy = 77.429394, exec time = 0.364s
+[no 0/1(1653723)] 2.111s INFO starting PeopleContinuous model run
+[no 0/1(1653723)] 2.171s INFO PeopleContinuous COMPLETED exec time=0.060368s
+[py 0/1(1653723)] 2.171s INFO Continuous model life expectancy = 77.388072, exec time = 0.060s
 ```
 
-which illustrates how much more efficient the continuous implementation is (about ten times faster).
+which illustrates how much more efficient the continuous implementation is (several times faster).
 
 The visualisations (see examples source code for details) show an animated histogram of the deaths (above), and a comparison of the age to death distributions from the two implementations:
 

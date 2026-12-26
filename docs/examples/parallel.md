@@ -72,21 +72,20 @@ Results will vary as the random streams are not deterministic in this example, b
 
 ```text
 ...
-[py 0/8(150339)] sending 2 emigrants to 7
-[py 0/8(150339)] received 2 immigrants from 1
-[py 0/8(150339)] received 1 immigrants from 4
-[py 0/8(150339)] received 1 immigrants from 5
-[py 0/8(150339)] received 1 immigrants from 6
-[py 0/8(150339)] received 2 immigrants from 7
-[py 0/8(150339)] State counts (total 800):
-2    109
-4    106
-6    105
-7     99
-1     99
-0     99
-5     96
-3     87
+[py 0/8(1653454)] 2.081s INFO received 2 immigrants from 3
+[py 0/8(1653454)] 2.082s INFO received 1 immigrants from 4
+[py 0/8(1653454)] 2.082s INFO received 1 immigrants from 6
+[py 0/8(1653454)] 2.092s INFO State counts (total 800):
+state
+2    106
+6    106
+5    104
+7    101
+3    100
+1     96
+4     96
+0     91
+[no 0/8(1653454)] 2.092s INFO ParallelMPI COMPLETED exec time=0.411154s
 ```
 
 ## Multithreaded Execution

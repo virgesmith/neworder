@@ -29,28 +29,11 @@ int no::env::thread_id() {
   return id;
 }
 
-namespace {
-
-// not visible to (rest of) C++ - use the function declared in Log.h
-void log_obj(const nb::args& args) {
-  // joined as python strings: converting each to UTF-8 would fail on a lone surrogate and truncate at a NUL
-  nb::list strs;
-  for (nb::handle arg : args)
-    strs.append(nb::str(arg));
-  const std::string prefix = no::env::logPrefix[no::env::Context::PY] % no::env::thread_id() % ""s;
-  nb::print(nb::str("{}{}").format(prefix, nb::str(" ").attr("join")(strs)));
-}
-
-} // namespace
-
 // initially set to invalid values (so that if model is not properly initialised its immediately apparent)
 std::atomic_int no::env::rank = -1;
 std::atomic_int no::env::size = -1;
-std::atomic_bool no::env::verbose = false;
 std::atomic_bool no::env::checked = true;
 std::atomic_int64_t no::env::uniqueIndex = -1;
-// these types are not trivially copyable so can't be atomic
-std::string no::env::logPrefix[2];
 
 void init_env(nb::module_& mpi) {
   int r = 0;
@@ -74,10 +57,6 @@ void init_env(nb::module_& mpi) {
   no::env::rank.store(r, std::memory_order_relaxed);
   no::env::size.store(s, std::memory_order_relaxed);
   no::env::uniqueIndex.store(static_cast<int64_t>(no::env::rank), std::memory_order_relaxed);
-
-  // cache log message context for efficiency
-  no::env::logPrefix[no::env::Context::CPP] = "[no %%/%%(%%)] %%"s % r % s;
-  no::env::logPrefix[no::env::Context::PY] = "[py %%/%%(%%)] %%"s % r % s;
 }
 
 #if defined(NB_FREE_THREADED)
@@ -92,6 +71,7 @@ NB_MODULE(_neworder_core, m) {
   nb::set_leak_warnings(std::getenv("NEWORDER_LEAK_WARNINGS") != nullptr);
 
   no::numpy::init();
+  no::init_log();
 
 #include "Module_docstr.cpp"
 
@@ -196,11 +176,7 @@ NB_MODULE(_neworder_core, m) {
            "matrices"_a, "group"_a, "series"_a);
 
   // model control plus utility/diagnostics
-  m.def("log", log_obj, log_docstr)
-      .def("run", no::Model::run, run_docstr, "model"_a)
-      .def(
-          "verbose", [](bool v = true) { no::env::verbose.store(v, std::memory_order_relaxed); }, verbose_docstr,
-          "verbose"_a = true)
+  m.def("run", no::Model::run, run_docstr, "model"_a)
       .def(
           "checked", [](bool c = true) { no::env::checked.store(c, std::memory_order_relaxed); }, checked_docstr,
           "checked"_a = true)
