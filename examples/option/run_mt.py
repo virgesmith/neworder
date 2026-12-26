@@ -46,5 +46,5 @@ with ThreadPoolExecutor() as executor:
     results = [f.result() for f in futures]
     # unlike MPI is is difficult for model threads to compare their state with each other, so the check is deferred to
     # the main thread
-    assert len({r.mc.state() for r in results}), "Thread RNGs have diverged"
+    assert len({r.mc.state() for r in results}) == 1, "Thread RNGs have diverged"
     greeks(results)

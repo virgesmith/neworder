@@ -22,6 +22,26 @@ Entry template:
 
 ---
 
+## 2026-12-25 — Fix deadlocks and an ineffective check in the multithreaded examples
+
+**Why** — `examples/parallel/run_mt.py` hung under `mpiexec`. Its 8 models meet at a `Barrier(8)` every step, but the
+default `ThreadPoolExecutor` size is the number of CPUs available to the process plus 4. OpenMPI pins each rank to a
+core, which left 6 threads, so the barrier was never crossed. The same happens without MPI on 3 CPUs or fewer. It would
+also hang if any model failed, as the others would wait for it. Separately, the check in `examples/option/run_mt.py`
+that the threads' random streams match could never fail, as it only tested that the set of states wasn't empty.
+
+**What**
+- `parallel/run_mt.py`: the pool size is now `N_THREADS`, and a model that raises or fails its `check()` aborts the
+  barrier, which stops the others.
+- `option/run_mt.py`: the check now requires exactly one distinct state.
+
+**Design decisions**
+- Fixing the pool size rather than refusing to run under MPI, like `option/run_mt.py`, as that would leave the deadlock
+  on small machines. Under MPI, each process repeats the whole simulation.
+
+**Follow-ups** — When a model fails, the first error reported may be another thread's `BrokenBarrierError`, as results
+are read in thread order. A model that calls `halt()` would still leave the others waiting, but this one doesn't.
+
 ## 2026-12-25 — Log through the standard `logging` module
 
 **Why** — `neworder.log` and the framework's verbose messages were printed directly, so they had no levels and couldn't
