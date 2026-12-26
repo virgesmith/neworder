@@ -1,17 +1,30 @@
+# Hooks use the tools in .venv, so their versions are those in uv.lock. --no-sync avoids a commit rebuilding the extension.
 repos:
-  - repo: https://github.com/astral-sh/uv-pre-commit
-    # uv version.
-    rev: 0.13.9
+  - repo: local
     hooks:
       - id: uv-lock
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.5
-    hooks:
+        name: uv lock
+        entry: uv lock
+        language: system
+        files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+        pass_filenames: false
       - id: ruff-check
-        args: [--fix]
+        name: ruff check
+        entry: uv run --no-sync ruff check --force-exclude --fix
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
       - id: ruff-format
-  - repo: https://github.com/astral-sh/ty-pre-commit
-    # ty version.
-    rev: v0.0.107
-    hooks:
+        name: ruff format
+        entry: uv run --no-sync ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter, markdown]
+        require_serial: true
       - id: ty
+        name: ty
+        # some ignores are only needed with the geospatial extra, which might not be installed. CI has it, and checks them
+        entry: uv run --no-sync ty check --ignore unused-ignore-comment neworder examples test
+        language: system
+        # a change or deletion can cause errors in other files, so always check everything
+        pass_filenames: false
+        always_run: true

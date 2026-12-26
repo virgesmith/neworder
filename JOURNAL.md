@@ -22,6 +22,41 @@ Entry template:
 
 ---
 
+## 2026-12-26 — Run the pre-commit hooks with the tools in the venv
+
+**Why** — The hooks pinned their own versions of `ruff` and `ty`, separately from `uv.lock`, so a commit could be checked
+by different versions from CI and the local quality gates, and the pins needed updating by hand.
+
+**What** — `.pre-commit-config.yaml` has only local hooks, which run `ruff` and `ty` from `.venv` and the installed `uv`.
+
+**Design decisions**
+- `uv run --no-sync`, as a plain `uv run` could rebuild the C++ extension during a commit.
+- The `ty` hook checks the whole project, like the quality gate, but ignores unused `ty: ignore` comments. Some are only
+  needed when the `geospatial` extra is installed, and `ty` 1.x fails on warnings. CI installs it and still checks them.
+- `ty` 1.x also reports pandas' deprecation of `iterrows`, so the hello world example now uses `itertuples`.
+
+**Follow-ups** — The hooks need an up-to-date `.venv`: after `uv.lock` changes, they use the old versions until `uv sync`
+is run. They won't work on pre-commit.ci, which this project doesn't use.
+
+## 2026-12-26 — Publish to PyPI with attestations
+
+**Why** — Releases up to 2.0.0b2 have no attestations on PyPI, so nothing links the published files to the workflow
+that built them. They were published with `uv publish`, which uploads existing attestations but doesn't generate them
+by default.
+
+**What** — The release workflow publishes with `pypa/gh-action-pypi-publish`, which signs and uploads an attestation
+for each wheel and the sdist by default. The workflow file and environment names are unchanged, so the trusted
+publisher configured on PyPI still applies, and signing uses the `id-token: write` permission the job already had.
+
+**Design decisions**
+- uv 0.14 can generate attestations itself, but only with the `pypi-attestations` preview feature, which could change.
+  It would be simple to go back to `uv publish` once that's stable.
+- `astral-sh/attest-action` followed by `uv publish` would also work, but it's an extra step and describes itself as
+  early-stage.
+
+**Follow-ups** — Publishing only runs for a `v*` tag, so this is untested until the 2.0.0b3 release. Attestations can't
+be added to releases already on PyPI.
+
 ## 2026-12-25 — Fix deadlocks and an ineffective check in the multithreaded examples
 
 **Why** — `examples/parallel/run_mt.py` hung under `mpiexec`. Its 8 models meet at a `Barrier(8)` every step, but the

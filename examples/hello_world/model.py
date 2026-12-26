@@ -89,9 +89,9 @@ class HelloWorld(neworder.Model):
         Arguments: self
         Returns: NoneType
         """
-        for i, r in self.population.iterrows():
+        for r in self.population.itertuples():
             if r.talkative:
-                neworder.log(f"Hello from {i}")
+                neworder.log(f"Hello from {r.Index}")
 
     # !finalise!
 

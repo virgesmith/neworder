@@ -24,7 +24,7 @@ uv sync --dev
 uv run pre-commit install
 ```
 
-This creates a virtual environment in `.venv`, builds the C++ extension module, and installs the development tools. The pre-commit hooks keep `uv.lock` up to date and run `ruff` and `ty` on each commit.
+This creates a virtual environment in `.venv`, builds the C++ extension module, and installs the development tools. The pre-commit hooks keep `uv.lock` up to date and run `ruff` and `ty` on each commit. They use the versions in `.venv`, so run `uv sync` after pulling changes to `uv.lock`.
 
 Optional functionality is enabled with extras:
 
@@ -163,7 +163,7 @@ When a release is ready:
 
 1. Ensure version in pyproject.toml has been updated (to say `X.Y.Z`)
 1. Create a release in github, using a new tag `vX.Y.Z` and release notes based on commits since previous release, e.g.: `git log vX.Y.W..HEAD --oneline`. CI will then:
-    - publish the release to PYPI
+    - publish the release to PyPI, with [attestations](https://docs.pypi.org/attestations/)
     - generate examples artifacts - these should be copied to the release
 
 Note:
