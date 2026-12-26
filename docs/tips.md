@@ -271,14 +271,16 @@ logger | messages | level
 `neworder.core` | from the framework | `INFO` for the start and end of each run, `DEBUG` for everything else
 `neworder.model` | from `neworder.log(...)` | `INFO`, or the `level` argument
 
-By default, messages at `INFO` level and above are printed, prefixed with their source, the process rank and size, and the thread id. `neworder.verbose()` displays the framework's `DEBUG` messages too. To hide the framework's messages, use `logging.getLogger("neworder.core").setLevel(logging.WARNING)`.
+Unless you configure `logging`, messages at `INFO` level and above are printed, prefixed with their source, the process rank and size, and the thread id. `neworder.verbose()` displays the framework's `DEBUG` messages too. To hide the framework's messages, use `logging.getLogger("neworder.core").setLevel(logging.WARNING)`.
 
-If you add your own handlers, messages go to those *instead* of being printed, so that they don't appear twice. For example, to log to both the console and a file per process:
+If you add your own handlers, messages go to those *instead* of being printed, so that they don't appear twice. The root logger's level then applies to neworder too, and it's `WARNING` unless you set it, which hides `neworder.log` messages. For example, to log to both the console and a file per process:
 
 ```python
 handlers = [logging.StreamHandler(sys.stdout), logging.FileHandler(f"model.{neworder.mpi.RANK}.log")]
 logging.basicConfig(handlers=handlers, level=logging.INFO)
 ```
+
+To give neworder a different level from the root logger, use `logging.getLogger("neworder").setLevel(...)`. `neworder.verbose()` displays the framework's messages whatever the root logger's level.
 
 neworder's messages keep their format unless you choose another. To customise it, or use it for messages from other loggers, set a [`neworder.logging.Formatter`](api.md#neworder.logging.Formatter) explicitly:
 

@@ -63,6 +63,10 @@ be filtered, sent to a file or combined with an application's own logging. An ea
   other handler would receive the record, like `logging.lastResort`. A handler that always printed would duplicate
   messages once an application configured logging, and a library that only adds a `NullHandler`, as is conventional,
   would make `neworder.log` silent in simple scripts.
+- `"neworder"` defaults to `INFO` only until the root logger has a handler, after which the root's level applies. A fixed
+  `INFO` level was tried, but it made `logging.basicConfig(level=logging.WARNING)` have no effect on neworder. The cost
+  is that `neworder.log` is hidden by `basicConfig` without a level, or if a library adds a root handler. It needs a
+  `Logger` subclass, as `logging` has no way to make a level conditional.
 - If a stream or file handler has only the stock formatter, e.g. from `logging.basicConfig`, it's given one that formats
   neworder's records with `Formatter` and leaves others as they were. Otherwise configuring logging would lose the
   rank and thread id. A format chosen by the application is kept. Replacing `logging`'s own default formatter would be

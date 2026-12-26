@@ -102,9 +102,9 @@ These changes don't raise errors, so check for them in your model:
 
 ## Logging
 
-Most models need no changes. `neworder.log` and `neworder.verbose` work as before, and messages are still printed. The only visible differences are that each line also shows the elapsed time and level, and that the start and end of each run are always shown.
+Messages now go through the standard library's `logging` module, which only matters if your application, or a library it uses, adds its own log handlers. Messages then go to those handlers *instead* of being printed, and the level of the root logger applies to them. This is `WARNING` by default, so set it to `INFO` to see the output of `neworder.log`, e.g. `logging.basicConfig(level=logging.INFO)`. This includes pytest, so tests that check the output of `neworder.log` should use `caplog` rather than `capsys`, and call `caplog.set_level(logging.INFO)` first.
 
-Messages now go through the standard library's `logging` module, which only matters if your application, or a library it uses, adds its own log handlers. Messages then go to those handlers *instead* of being printed. This includes pytest, so tests that check the output of `neworder.log` should use `caplog` rather than `capsys`.
+Most models need no changes. `neworder.log` and `neworder.verbose` work as before, and messages are still printed. The only visible differences are that each line also shows the elapsed time and level, and that the start and end of each run are shown without `neworder.verbose()`.
 
 See [Logging](tips.md#logging) for how to customise or hide messages.
 

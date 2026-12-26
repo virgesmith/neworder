@@ -4,12 +4,12 @@ Integration with the standard library `logging` module.
 Messages from the framework go to the `"neworder.core"` logger, at `INFO` level for the start and end of a run and `DEBUG`
 for everything else. Messages from `neworder.log` go to `"neworder.model"`, by default at `INFO` level. Unless the
 application configures its own handlers, both are printed to stdout. If it does, but without choosing a format, both are
-formatted by `Formatter`.
+formatted by `Formatter`. If it adds a handler to the root logger, the root logger's level applies to both.
 """
 
 import logging
 from collections.abc import Iterator
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from _neworder_core import mpi, thread_id  # ty:ignore[import-not-found]
 
@@ -104,15 +104,51 @@ def _has_stock_formatter(handler: logging.Handler) -> bool:
     )
 
 
-def _set_fallback_formatters(record: logging.LogRecord) -> bool:
+def _set_fallback_formatters(record: logging.LogRecord) -> None:
     """
-    A logger filter, as these run before any handler sees the record. Checks on every record since handlers can be added
-    at any time. Restricted to stream (and file) handlers, as others may process the message further, e.g. QueueHandler
+    Restricted to stream (and file) handlers, as others may process the message further, e.g. QueueHandler
     """
     for handler in _receiving_handlers(record):
         if isinstance(handler, logging.StreamHandler) and _has_stock_formatter(handler):
             handler.setFormatter(_FallbackFormatter(handler.formatter))
-    return True
+
+
+def _root_has_handler() -> bool:
+    return any(not isinstance(h, logging.NullHandler) for h in logging.getLogger().handlers)
+
+
+class _ParentLogger(logging.Logger):
+    """
+    Unless its level is set explicitly, this defaults to `INFO` so that messages are visible without configuration, but
+    only until the root logger has a handler. Otherwise the level the application gives the root would be ignored
+    """
+
+    deferred_to_root = False
+
+    @property
+    def level(self) -> int:
+        explicit: int = self.__dict__["level"]
+        return explicit if explicit or _root_has_handler() else logging.INFO
+
+    @level.setter
+    def level(self, value: int) -> None:
+        self.__dict__["level"] = value
+
+    def refresh(self) -> None:
+        """Loggers cache whether they are enabled, and adding a handler doesn't clear this, but setting a level does"""
+        if self.deferred_to_root != (has_handler := _root_has_handler()):
+            self.deferred_to_root = has_handler
+            self.setLevel(self.__dict__["level"])
+
+
+def _prepare(record: logging.LogRecord) -> bool:
+    """
+    A logger filter, as these run before any handler sees the record. Checks on every record since handlers can be added
+    at any time
+    """
+    _parent_logger.refresh()
+    _set_fallback_formatters(record)
+    return logging.getLogger(record.name).isEnabledFor(record.levelno)
 
 
 class _ConsoleHandler(logging.Handler):
@@ -123,7 +159,7 @@ class _ConsoleHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         # logger filters aren't inherited, so this covers any others below "neworder". It runs before the root's handlers
-        _set_fallback_formatters(record)
+        _prepare(record)
         if any(h is not self and not isinstance(h, logging.NullHandler) for h in _receiving_handlers(record)):
             return
         try:
@@ -134,7 +170,9 @@ class _ConsoleHandler(logging.Handler):
 
 
 # has the handler and default level for all the loggers below it
-_parent_logger = logging.getLogger("neworder")
+# not logging.setLoggerClass, as the application may already have created the logger, e.g. to set its level
+logging.getLogger("neworder").__class__ = _ParentLogger
+_parent_logger = cast(_ParentLogger, logging.getLogger("neworder"))
 # the C++ code logs to this, see Log.cpp
 _framework_logger = logging.getLogger("neworder.core")
 _model_logger = logging.getLogger("neworder.model")
@@ -142,11 +180,8 @@ _model_logger = logging.getLogger("neworder.model")
 _console_handler = _ConsoleHandler()
 _console_handler.setFormatter(Formatter(DEFAULT_FORMAT))
 _parent_logger.addHandler(_console_handler)
-_framework_logger.addFilter(_set_fallback_formatters)
-_model_logger.addFilter(_set_fallback_formatters)
-# respect a level set before neworder was imported
-if _parent_logger.level == logging.NOTSET:
-    _parent_logger.setLevel(logging.INFO)
+_framework_logger.addFilter(_prepare)
+_model_logger.addFilter(_prepare)
 
 
 def log(*args: Any, level: int = logging.INFO) -> None:
@@ -154,6 +189,7 @@ def log(*args: Any, level: int = logging.INFO) -> None:
     Logs *args, separated by spaces, to the `"neworder.model"` logger. Unless logging has been configured otherwise,
     the message is printed to the console, annotated with process/thread information
     """
+    _parent_logger.refresh()
     if _model_logger.isEnabledFor(level):
         # stacklevel attributes the record to the caller. The message is an argument so that it's never interpolated
         _model_logger.log(level, "%s", " ".join(str(arg) for arg in args), stacklevel=2)
@@ -162,6 +198,6 @@ def log(*args: Any, level: int = logging.INFO) -> None:
 def verbose(verbose: bool = True) -> None:
     """
     Toggles detailed runtime logs from the framework, by setting the level of the `"neworder.core"` logger to `DEBUG`, or
-    back to that of its parent, `"neworder"`, which is `INFO` by default
+    back to the default
     """
     _framework_logger.setLevel(logging.DEBUG if verbose else logging.NOTSET)

@@ -84,7 +84,7 @@ def test_record_attributes() -> None:
     assert record.__dict__["elapsed"] == record.relativeCreated / 1000.0
 
 
-def test_subclass_can_use_context() -> None:
+def test_subclass_can_use_context(caplog: pytest.LogCaptureFixture) -> None:
     # the JSON example in docs/tips.md relies on format() setting these on the record
     class JsonFormatter(no.logging.Formatter):
         def format(self, record: logging.LogRecord) -> str:
@@ -97,7 +97,8 @@ def test_subclass_can_use_context() -> None:
     logger = logging.getLogger("neworder.model")
     logger.addHandler(handler)
     try:
-        no.log('say "hello"')
+        with caplog.at_level(logging.INFO):
+            no.log('say "hello"')
     finally:
         logger.removeHandler(handler)
     assert json.loads(stream.getvalue()) == {
@@ -126,18 +127,20 @@ def test_thread_id_is_emitting_thread() -> None:
 
 
 @contextmanager
-def _unconfigured_logging() -> Generator[None]:
+def _unconfigured_logging(root_level: int = logging.WARNING) -> Generator[None]:
     """
     Hides pytest's log capture, which would otherwise count as the application having configured logging. Not a fixture,
     as pytest adds its handlers after fixtures are set up
     """
     root = logging.getLogger()
-    handlers = root.handlers
+    handlers, level = root.handlers, root.level
     root.handlers = []
+    root.setLevel(root_level)
     try:
         yield
     finally:
         root.handlers = handlers
+        root.setLevel(level)
 
 
 class _Model(no.Model):
@@ -203,7 +206,7 @@ def test_unencodable_message(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 @pytest.mark.parametrize("name", ["", "neworder", "neworder.model"])
-@_unconfigured_logging()
+@_unconfigured_logging(logging.INFO)
 def test_configured_handler_replaces_console(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
@@ -220,7 +223,7 @@ def test_configured_handler_replaces_console(name: str, capsys: pytest.CaptureFi
     assert "back to the console" in capsys.readouterr().out
 
 
-@_unconfigured_logging()
+@_unconfigured_logging(logging.INFO)
 def test_default_format_with_basic_config(tmp_path: Path) -> None:
     file = tmp_path / "model.log"
     stream = io.StringIO()
@@ -238,7 +241,7 @@ def test_default_format_with_basic_config(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("name", ["", "neworder", "neworder.model"])
-@_unconfigured_logging()
+@_unconfigured_logging(logging.INFO)
 def test_default_format_without_formatter(name: str) -> None:
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
@@ -251,7 +254,7 @@ def test_default_format_without_formatter(name: str) -> None:
     assert re.fullmatch(r"\[py .*\] \d+\.\d{3}s INFO hello\n", stream.getvalue())
 
 
-@_unconfigured_logging()
+@_unconfigured_logging(logging.INFO)
 def test_default_format_for_other_child_logger() -> None:
     stream = io.StringIO()
     logging.basicConfig(stream=stream)
@@ -270,12 +273,75 @@ def test_framework_messages_can_be_hidden(capsys: pytest.CaptureFixture[str]) ->
     assert out.count("100% stepping") == 2
 
 
-@_unconfigured_logging()
+@_unconfigured_logging(logging.INFO)
 def test_chosen_format_is_kept() -> None:
     stream = io.StringIO()
     logging.basicConfig(stream=stream, format="%(levelname)s|%(message)s")
     no.log("hello")
     assert stream.getvalue() == "INFO|hello\n"
+
+
+def _levels(*messages: str) -> list[bool]:
+    return [any(m in message for message in messages) for m in ("starting _Model", "_Model.modify", "100% stepping")]
+
+
+@pytest.mark.parametrize(
+    ("root_level", "verbose", "expected"),
+    [
+        # whether the framework's INFO and DEBUG messages, and the model's INFO messages, are logged
+        (logging.WARNING, False, [False, False, False]),
+        (logging.INFO, False, [True, False, True]),
+        (logging.DEBUG, False, [True, True, True]),
+        # verbose is more specific than the root level
+        (logging.WARNING, True, [True, True, False]),
+    ],
+)
+@pytest.mark.usefixtures("_restore_level")
+@_unconfigured_logging()
+def test_root_level_applies_once_configured(
+    root_level: int, verbose: bool, expected: list[bool], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # before logging is configured, INFO messages are shown even though the root's level is WARNING
+    assert _Model().run()
+    assert _levels(*capsys.readouterr().out.splitlines()) == [True, False, True]
+
+    stream = io.StringIO()
+    logging.basicConfig(stream=stream, level=root_level)
+    no.verbose(verbose)
+    assert _Model().run()
+    assert _levels(*stream.getvalue().splitlines()) == expected
+    assert capsys.readouterr().out == ""
+
+
+@_unconfigured_logging()
+def test_handler_added_without_setting_level(capsys: pytest.CaptureFixture[str]) -> None:
+    no.log("before")
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    # doesn't invalidate the loggers' cached levels, unlike setLevel
+    logging.getLogger().addHandler(handler)
+    no.log("hidden")
+    assert _Model().run()
+    assert stream.getvalue() == ""
+    logging.getLogger().removeHandler(handler)
+    no.log("after")
+    out = capsys.readouterr().out
+    assert [m in out for m in ("before", "hidden", "after")] == [True, False, True]
+
+
+@_unconfigured_logging()
+def test_explicit_level_overrides_root() -> None:
+    stream = io.StringIO()
+    logging.basicConfig(stream=stream, level=logging.WARNING)
+    logger = logging.getLogger("neworder")
+    logger.setLevel(logging.INFO)
+    try:
+        no.log("shown")
+    finally:
+        logger.setLevel(logging.NOTSET)
+    no.log("hidden")
+    assert "shown" in stream.getvalue()
+    assert "hidden" not in stream.getvalue()
 
 
 @_unconfigured_logging()
@@ -286,6 +352,7 @@ def test_null_handler_keeps_console(capsys: pytest.CaptureFixture[str], monkeypa
 
 
 def test_log_level(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
     no.log("default")
     no.log("careful", level=logging.WARNING)
     no.log("hidden", level=logging.DEBUG)
